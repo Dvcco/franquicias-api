@@ -10,7 +10,7 @@ RUN mvn -B -q package -DskipTests
 FROM eclipse-temurin:11-jre
 WORKDIR /app
 RUN useradd --system --no-create-home appuser
-COPY --from=build /app/target/franquicias-api-*.jar app.jar
+COPY --from=build /app/target/prueba-tecnica-*.jar app.jar
 USER appuser
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
