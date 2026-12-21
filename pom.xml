@@ -11,9 +11,9 @@
     </parent>
 
     <groupId>com.prueba</groupId>
-    <artifactId>franquicias-api</artifactId>
+    <artifactId>prueba-tecnica</artifactId>
     <version>1.0.0</version>
-    <name>franquicias-api</name>
+    <name>prueba-tecnica</name>
     <description>API reactiva para la gestion de franquicias, sucursales y productos</description>
 
     <properties>

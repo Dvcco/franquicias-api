@@ -1,4 +1,4 @@
-package com.prueba.franquicias.domain;
+package com.prueba.tecnica.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,9 +10,9 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class Product {
+public class Producto {
 
     private String id;
-    private String name;
+    private String nombre;
     private int stock;
 }

@@ -1,4 +1,4 @@
-package com.prueba.franquicias.dto;
+package com.prueba.tecnica.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -8,11 +8,11 @@ import lombok.Value;
 @Value
 @Builder
 @AllArgsConstructor
-public class TopStockProductResponse {
+public class ProductoMayorStockDto {
 
-    String branchId;
-    String branchName;
-    String productId;
-    String productName;
+    String sucursalId;
+    String sucursalNombre;
+    String productoId;
+    String productoNombre;
     int stock;
 }

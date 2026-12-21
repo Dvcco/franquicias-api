@@ -1,12 +1,12 @@
-package com.prueba.franquicias;
+package com.prueba.tecnica;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class FranquiciasApplication {
+public class PruebaTecnicaApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(FranquiciasApplication.class, args);
+        SpringApplication.run(PruebaTecnicaApplication.class, args);
     }
 }
