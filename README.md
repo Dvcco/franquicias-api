@@ -1,6 +1,6 @@
 # Prueba Técnica
 
-Prueba Tecnica gestionar franquicias, sus sucursales y los productos ofertados en cada sucursal.
+Prueba Tecnica para gestionar franquicias, sus sucursales y los productos ofertados en cada sucursal.
 
 ## Tecnologías
 
