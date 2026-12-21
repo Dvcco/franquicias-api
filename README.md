@@ -1,6 +1,6 @@
 # Prueba Técnica
 
-API REST **reactiva** para gestionar franquicias, sus sucursales y los productos ofertados en cada sucursal.
+Prueba Tecnica gestionar franquicias, sus sucursales y los productos ofertados en cada sucursal.
 
 ## Tecnologías
 
