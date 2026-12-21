@@ -1,0 +1,22 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: franquicias-api
+  data:
+    mongodb:
+      # Local: mongodb://localhost:27017/franquicias
+      # Nube (MongoDB Atlas): mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/franquicias
+      uri: ${MONGODB_URI:mongodb://localhost:27017/franquicias}
+      auto-index-creation: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
