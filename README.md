@@ -13,34 +13,6 @@ API REST **reactiva** para gestionar franquicias, sus sucursales y los productos
 | Pruebas | JUnit 5, Mockito, Reactor Test (StepVerifier), WebTestClient |
 | Empaquetado | Docker multi-stage + Docker Compose |
 
-## Estructura del proyecto
-
-```
-src/main/java/com/prueba/tecnica
-├── controller/    FranquiciaControlador (endpoints REST)
-├── service/       FranquiciaServicio (interfaz con los casos de uso)
-│   └── impl/      FranquiciaServicioImpl (implementación, reintentos por concurrencia)
-├── repository/    FranquiciaRepositorio (ReactiveMongoRepository)
-├── model/         Franquicia, Sucursal, Producto
-├── dto/           NombreDto, ProductoDto, StockDto, ProductoMayorStockDto, ErrorDto
-└── exception/     RecursoNoEncontradoException, ConflictoException, ManejadorGlobalExcepciones
-```
-
-## Diseño
-
-- **Modelo de datos:** cada franquicia es un único documento de MongoDB (colección `franquicias`) con sus sucursales
-  y productos embebidos. Así cada operación es una escritura atómica sobre un solo documento y la consulta del
-  producto con más stock se resuelve con una sola lectura.
-- **Concurrencia:** el documento tiene un campo `@Version` (bloqueo optimista). Si dos peticiones modifican la misma
-  franquicia a la vez, la que pierde reintenta el ciclo leer → modificar → guardar (hasta 3 veces) en lugar de
-  sobrescribir los cambios de la otra.
-- **Programación reactiva y funcional:** WebFlux + Reactor (`Mono`/`Flux`) de punta a punta, sin llamadas bloqueantes.
-  Las modificaciones se expresan como funciones (`Function<Franquicia, T>`) que se aplican sobre el agregado.
-- **Servicio desacoplado:** el controlador depende de la interfaz `FranquiciaServicio`; la lógica vive en
-  `FranquiciaServicioImpl`.
-- **Reglas de negocio:** nombre de franquicia único (índice único en MongoDB); nombre de sucursal único dentro de la
-  franquicia y nombre de producto único dentro de la sucursal (sin distinguir mayúsculas); stock ≥ 0.
-
 ## Endpoints
 
 Base: `http://localhost:8080/api/v1/franquicias`

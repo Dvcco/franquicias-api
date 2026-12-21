@@ -4,6 +4,12 @@ server:
 spring:
   application:
     name: prueba-tecnica
+  jackson:
+    mapper:
+      allow-coercion-of-scalars: false
+    deserialization:
+      accept-float-as-int: false
+      fail-on-unknown-properties: true
   data:
     mongodb:
       # Local: mongodb://localhost:27017/prueba_tecnica

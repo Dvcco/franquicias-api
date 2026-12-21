@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 
-/** Peticion para modificar el stock de un producto. */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

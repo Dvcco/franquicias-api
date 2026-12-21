@@ -4,7 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Value;
 
-/** Producto con mas stock de una sucursal, indicando a que sucursal pertenece. */
 @Value
 @Builder
 @AllArgsConstructor
@@ -14,5 +13,5 @@ public class ProductoMayorStockDto {
     String sucursalNombre;
     String productoId;
     String productoNombre;
-    int stock;
+    Integer stock;
 }
