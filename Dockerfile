@@ -13,4 +13,4 @@ RUN useradd --system --no-create-home appuser
 COPY --from=build /app/target/prueba-tecnica-*.jar app.jar
 USER appuser
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70", "-XX:+UseSerialGC", "-jar", "/app/app.jar"]
