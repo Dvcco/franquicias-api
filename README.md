@@ -1,6 +1,6 @@
 # Prueba Técnica
 
-API REST **reactiva** para gestionar franquicias, sus sucursales y los productos ofertados en cada sucursal.
+Prueba Tecnica para gestionar franquicias, sus sucursales y los productos ofertados en cada sucursal.
 
 ## Tecnologías
 
@@ -8,14 +8,14 @@ API REST **reactiva** para gestionar franquicias, sus sucursales y los productos
 |---|---|
 | Java | 11 |
 | Spring Boot | 2.7.18 (WebFlux, Spring Data MongoDB Reactive, Validation, Actuator) |
-| Base de datos | MongoDB 6 (local en Docker o **MongoDB Atlas** en la nube) |
+| Base de datos | MongoDB 6 (local en Docker o en Railway) |
 | Documentación | springdoc-openapi (Swagger UI) |
 | Pruebas | JUnit 5, Mockito, Reactor Test (StepVerifier), WebTestClient |
 | Empaquetado | Docker multi-stage + Docker Compose |
 
 ## Endpoints
 
-Base: `http://localhost:8080/api/v1/franquicias`
+Base: `https://franquicias-api-production-d523b07b.up.railway.app/api/v1/franquicias`
 
 | # | Método | Ruta | Descripción |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Base: `http://localhost:8080/api/v1/franquicias`
 | + | PATCH | `/{franquiciaId}/sucursales/{sucursalId}/nombre` | Actualizar nombre de sucursal |
 | + | PATCH | `/{franquiciaId}/sucursales/{sucursalId}/productos/{productoId}/nombre` | Actualizar nombre de producto |
 
-Documentación interactiva: **http://localhost:8080/swagger-ui.html** · Salud: `http://localhost:8080/actuator/health`
+Swagger: **https://franquicias-api-production-d523b07b.up.railway.app/swagger-ui.html** · Actuator: `https://franquicias-api-production-d523b07b.up.railway.app/actuator/health`
 
 ### Cuerpos de las peticiones
 
@@ -45,7 +45,7 @@ Documentación interactiva: **http://localhost:8080/swagger-ui.html** · Salud: 
 { "stock": 25 }
 ```
 
-### Ejemplo de respuesta del endpoint 7
+### Ejemplo de respuesta: producto con más stock por sucursal
 
 ```json
 [
@@ -54,7 +54,7 @@ Documentación interactiva: **http://localhost:8080/swagger-ui.html** · Salud: 
 ]
 ```
 
-Las sucursales sin productos no aparecen en el listado. Si hay empate, se devuelve el primer producto registrado.
+Las sucursales sin productos no aparecen. Si dos productos tienen el mismo stock, se devuelve el que se agregó primero.
 
 ### Errores
 
@@ -95,22 +95,6 @@ mvnw.cmd spring-boot:run
 ```
 
 Por defecto la aplicación se conecta a `mongodb://localhost:27017/prueba_tecnica`.
-
-### Usar MongoDB Atlas (nube)
-
-1. Crear un cluster gratuito (M0) en [MongoDB Atlas](https://www.mongodb.com/atlas), un usuario de base de datos
-   y permitir la IP de acceso en *Network Access*.
-2. Copiar la cadena de conexión y exportarla en la variable `MONGODB_URI`:
-
-```bash
-# Linux / macOS
-export MONGODB_URI="mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/prueba_tecnica?retryWrites=true&w=majority"
-./mvnw spring-boot:run          # o: docker compose up -d --build api
-
-# Windows (PowerShell)
-$env:MONGODB_URI="mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/prueba_tecnica?retryWrites=true&w=majority"
-.\mvnw.cmd spring-boot:run
-```
 
 ### Variables de entorno
 
