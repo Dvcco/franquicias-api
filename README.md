@@ -1,4 +1,4 @@
-# API de Franquicias
+# Prueba Técnica
 
 API REST **reactiva** para gestionar franquicias, sus sucursales y los productos ofertados en cada sucursal.
 
@@ -13,47 +13,50 @@ API REST **reactiva** para gestionar franquicias, sus sucursales y los productos
 | Pruebas | JUnit 5, Mockito, Reactor Test (StepVerifier), WebTestClient |
 | Empaquetado | Docker multi-stage + Docker Compose |
 
+## Estructura del proyecto
+
+```
+src/main/java/com/prueba/tecnica
+├── controller/    FranquiciaControlador (endpoints REST)
+├── service/       FranquiciaServicio (interfaz con los casos de uso)
+│   └── impl/      FranquiciaServicioImpl (implementación, reintentos por concurrencia)
+├── repository/    FranquiciaRepositorio (ReactiveMongoRepository)
+├── model/         Franquicia, Sucursal, Producto
+├── dto/           NombreDto, ProductoDto, StockDto, ProductoMayorStockDto, ErrorDto
+└── exception/     RecursoNoEncontradoException, ConflictoException, ManejadorGlobalExcepciones
+```
+
 ## Diseño
 
-- **Modelo de datos:** cada franquicia es un único documento de MongoDB con sus sucursales y productos embebidos.
-  Así cada operación es una escritura atómica sobre un solo documento y la consulta del producto con más stock
-  se resuelve con una sola lectura.
+- **Modelo de datos:** cada franquicia es un único documento de MongoDB (colección `franquicias`) con sus sucursales
+  y productos embebidos. Así cada operación es una escritura atómica sobre un solo documento y la consulta del
+  producto con más stock se resuelve con una sola lectura.
 - **Concurrencia:** el documento tiene un campo `@Version` (bloqueo optimista). Si dos peticiones modifican la misma
   franquicia a la vez, la que pierde reintenta el ciclo leer → modificar → guardar (hasta 3 veces) en lugar de
   sobrescribir los cambios de la otra.
 - **Programación reactiva y funcional:** WebFlux + Reactor (`Mono`/`Flux`) de punta a punta, sin llamadas bloqueantes.
-  Las modificaciones se expresan como funciones (`Function<Franchise, T>`) que se aplican sobre el agregado.
+  Las modificaciones se expresan como funciones (`Function<Franquicia, T>`) que se aplican sobre el agregado.
+- **Servicio desacoplado:** el controlador depende de la interfaz `FranquiciaServicio`; la lógica vive en
+  `FranquiciaServicioImpl`.
 - **Reglas de negocio:** nombre de franquicia único (índice único en MongoDB); nombre de sucursal único dentro de la
   franquicia y nombre de producto único dentro de la sucursal (sin distinguir mayúsculas); stock ≥ 0.
-- **Capas:** `controller` → `service` → `repository`, con la lógica del agregado en `domain` y errores centralizados en
-  `GlobalExceptionHandler` (respuestas 400 / 404 / 409 con un formato uniforme).
-
-```
-src/main/java/com/prueba/franquicias
-├── controller/   FranchiseController (endpoints REST)
-├── service/      FranchiseService (casos de uso, reintentos)
-├── repository/   FranchiseRepository (ReactiveMongoRepository)
-├── domain/       Franchise, Branch, Product
-├── dto/          Peticiones y respuestas
-└── exception/    Excepciones y manejador global
-```
 
 ## Endpoints
 
-Base: `http://localhost:8080/api/v1/franchises`
+Base: `http://localhost:8080/api/v1/franquicias`
 
 | # | Método | Ruta | Descripción |
 |---|---|---|---|
 | 2 | POST | `/` | Crear franquicia |
-| – | GET | `/` · `/{franchiseId}` | Listar / consultar franquicias |
-| 3 | POST | `/{franchiseId}/branches` | Agregar sucursal a una franquicia |
-| 4 | POST | `/{franchiseId}/branches/{branchId}/products` | Agregar producto a una sucursal |
-| 5 | DELETE | `/{franchiseId}/branches/{branchId}/products/{productId}` | Eliminar producto de una sucursal |
-| 6 | PATCH | `/{franchiseId}/branches/{branchId}/products/{productId}/stock` | Modificar stock de un producto |
-| 7 | GET | `/{franchiseId}/products/top-stock` | Producto con más stock por sucursal |
-| + | PATCH | `/{franchiseId}/name` | Actualizar nombre de franquicia |
-| + | PATCH | `/{franchiseId}/branches/{branchId}/name` | Actualizar nombre de sucursal |
-| + | PATCH | `/{franchiseId}/branches/{branchId}/products/{productId}/name` | Actualizar nombre de producto |
+| – | GET | `/` · `/{franquiciaId}` | Listar / consultar franquicias |
+| 3 | POST | `/{franquiciaId}/sucursales` | Agregar sucursal a una franquicia |
+| 4 | POST | `/{franquiciaId}/sucursales/{sucursalId}/productos` | Agregar producto a una sucursal |
+| 5 | DELETE | `/{franquiciaId}/sucursales/{sucursalId}/productos/{productoId}` | Eliminar producto de una sucursal |
+| 6 | PATCH | `/{franquiciaId}/sucursales/{sucursalId}/productos/{productoId}/stock` | Modificar stock de un producto |
+| 7 | GET | `/{franquiciaId}/productos/mayor-stock` | Producto con más stock por sucursal |
+| + | PATCH | `/{franquiciaId}/nombre` | Actualizar nombre de franquicia |
+| + | PATCH | `/{franquiciaId}/sucursales/{sucursalId}/nombre` | Actualizar nombre de sucursal |
+| + | PATCH | `/{franquiciaId}/sucursales/{sucursalId}/productos/{productoId}/nombre` | Actualizar nombre de producto |
 
 Documentación interactiva: **http://localhost:8080/swagger-ui.html** · Salud: `http://localhost:8080/actuator/health`
 
@@ -61,10 +64,10 @@ Documentación interactiva: **http://localhost:8080/swagger-ui.html** · Salud: 
 
 ```json
 // Crear/renombrar franquicia, sucursal o producto
-{ "name": "Burger Co" }
+{ "nombre": "Burger Co" }
 
 // Agregar producto
-{ "name": "Papas", "stock": 10 }
+{ "nombre": "Papas", "stock": 10 }
 
 // Modificar stock
 { "stock": 25 }
@@ -74,8 +77,8 @@ Documentación interactiva: **http://localhost:8080/swagger-ui.html** · Salud: 
 
 ```json
 [
-  { "branchId": "ce1d…", "branchName": "Centro", "productId": "7d18…", "productName": "Gaseosa", "stock": 40 },
-  { "branchId": "d76b…", "branchName": "Norte",  "productId": "2856…", "productName": "Helado",  "stock": 7 }
+  { "sucursalId": "ce1d…", "sucursalNombre": "Centro", "productoId": "7d18…", "productoNombre": "Gaseosa", "stock": 40 },
+  { "sucursalId": "d76b…", "sucursalNombre": "Norte",  "productoId": "2856…", "productoNombre": "Helado",  "stock": 7 }
 ]
 ```
 
@@ -84,8 +87,8 @@ Las sucursales sin productos no aparecen en el listado. Si hay empate, se devuel
 ### Errores
 
 ```json
-{ "timestamp": "...", "status": 404, "error": "Not Found",
-  "message": "Franquicia abc no encontrada", "path": "/api/v1/franchises/abc", "details": [] }
+{ "fecha": "...", "estado": 404, "error": "Not Found",
+  "mensaje": "Franquicia abc no encontrada", "ruta": "/api/v1/franquicias/abc", "detalles": [] }
 ```
 
 `400` validación / JSON inválido · `404` franquicia, sucursal o producto inexistente · `409` nombre duplicado.
@@ -119,7 +122,7 @@ docker run -d --name mongo -p 27017:27017 mongo:6.0
 mvnw.cmd spring-boot:run
 ```
 
-Por defecto la aplicación se conecta a `mongodb://localhost:27017/franquicias`.
+Por defecto la aplicación se conecta a `mongodb://localhost:27017/prueba_tecnica`.
 
 ### Usar MongoDB Atlas (nube)
 
@@ -129,11 +132,11 @@ Por defecto la aplicación se conecta a `mongodb://localhost:27017/franquicias`.
 
 ```bash
 # Linux / macOS
-export MONGODB_URI="mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/franquicias?retryWrites=true&w=majority"
+export MONGODB_URI="mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/prueba_tecnica?retryWrites=true&w=majority"
 ./mvnw spring-boot:run          # o: docker compose up -d --build api
 
 # Windows (PowerShell)
-$env:MONGODB_URI="mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/franquicias?retryWrites=true&w=majority"
+$env:MONGODB_URI="mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/prueba_tecnica?retryWrites=true&w=majority"
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -141,7 +144,7 @@ $env:MONGODB_URI="mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/franq
 
 | Variable | Valor por defecto | Descripción |
 |---|---|---|
-| `MONGODB_URI` | `mongodb://localhost:27017/franquicias` | Cadena de conexión a MongoDB |
+| `MONGODB_URI` | `mongodb://localhost:27017/prueba_tecnica` | Cadena de conexión a MongoDB |
 | `SERVER_PORT` | `8080` | Puerto HTTP |
 
 ## Pruebas
@@ -156,11 +159,11 @@ controlador (`@WebFluxTest` + WebTestClient: códigos HTTP, validaciones y forma
 ## Ejemplo rápido con curl
 
 ```bash
-U=http://localhost:8080/api/v1/franchises
-curl -X POST $U -H "Content-Type: application/json" -d '{"name":"Burger Co"}'
-curl -X POST $U/{franchiseId}/branches -H "Content-Type: application/json" -d '{"name":"Centro"}'
-curl -X POST $U/{franchiseId}/branches/{branchId}/products -H "Content-Type: application/json" -d '{"name":"Papas","stock":10}'
-curl -X PATCH $U/{franchiseId}/branches/{branchId}/products/{productId}/stock -H "Content-Type: application/json" -d '{"stock":25}'
-curl $U/{franchiseId}/products/top-stock
-curl -X DELETE $U/{franchiseId}/branches/{branchId}/products/{productId}
+U=http://localhost:8080/api/v1/franquicias
+curl -X POST $U -H "Content-Type: application/json" -d '{"nombre":"Burger Co"}'
+curl -X POST $U/{franquiciaId}/sucursales -H "Content-Type: application/json" -d '{"nombre":"Centro"}'
+curl -X POST $U/{franquiciaId}/sucursales/{sucursalId}/productos -H "Content-Type: application/json" -d '{"nombre":"Papas","stock":10}'
+curl -X PATCH $U/{franquiciaId}/sucursales/{sucursalId}/productos/{productoId}/stock -H "Content-Type: application/json" -d '{"stock":25}'
+curl $U/{franquiciaId}/productos/mayor-stock
+curl -X DELETE $U/{franquiciaId}/sucursales/{sucursalId}/productos/{productoId}
 ```

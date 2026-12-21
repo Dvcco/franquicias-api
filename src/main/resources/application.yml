@@ -3,12 +3,12 @@ server:
 
 spring:
   application:
-    name: franquicias-api
+    name: prueba-tecnica
   data:
     mongodb:
-      # Local: mongodb://localhost:27017/franquicias
-      # Nube (MongoDB Atlas): mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/franquicias
-      uri: ${MONGODB_URI:mongodb://localhost:27017/franquicias}
+      # Local: mongodb://localhost:27017/prueba_tecnica
+      # Nube (MongoDB Atlas): mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/prueba_tecnica
+      uri: ${MONGODB_URI:mongodb://localhost:27017/prueba_tecnica}
       auto-index-creation: true
 
 management:
